@@ -1,6 +1,5 @@
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Bell, Compass, LayoutDashboard, Map, Search, ShieldCheck, Settings, Sparkles, UserRound, Users, Workflow } from 'lucide-react'
 import { Landing } from './pages/Landing'
 import { Auth } from './pages/Auth'
 import { Dashboard } from './pages/Dashboard'
@@ -13,21 +12,21 @@ import { Admin } from './pages/Admin'
 import { AppShell } from './components/AppShell'
 
 export default function App() {
-  const [demoSession, setDemoSession] = useState<boolean>(() => localStorage.getItem('findora-demo-session') === 'true')
+  const [demoSession, setDemoSession] = useState(() => localStorage.getItem('findora-demo-session') === 'true')
   const location = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
-  const protectedProps = { demoSession, setDemoSession }
+  const guard = (page: React.ReactElement) => demoSession ? <AppShell>{page}</AppShell> : <Navigate to="/auth/signin" />
 
   return <Routes>
     <Route path="/" element={<Landing />} />
     <Route path="/auth/:mode" element={<Auth setDemoSession={setDemoSession} />} />
-    <Route path="/app" element={demoSession ? <AppShell><Dashboard /></AppShell> : <Navigate to="/auth/signin" />} />
-    <Route path="/app/report/:type" element={demoSession ? <AppShell><ReportPage /></AppShell> : <Navigate to="/auth/signin" />} />
+    <Route path="/app" element={guard(<Dashboard />)} />
+    <Route path="/app/report/:type" element={guard(<ReportPage />)} />
     <Route path="/app/explore" element={<AppShell><Explore /></AppShell>} />
-    <Route path="/app/matches" element={demoSession ? <AppShell><MatchInsights /></AppShell> : <Navigate to="/auth/signin" />} />
-    <Route path="/app/notifications" element={demoSession ? <AppShell><Notifications /></AppShell> : <Navigate to="/auth/signin" />} />
-    <Route path="/app/profile" element={demoSession ? <AppShell><Profile setDemoSession={setDemoSession} /></AppShell> : <Navigate to="/auth/signin" />} />
-    <Route path="/app/admin" element={demoSession ? <AppShell><Admin /></AppShell> : <Navigate to="/auth/signin" />} />
+    <Route path="/app/matches" element={guard(<MatchInsights />)} />
+    <Route path="/app/notifications" element={guard(<Notifications />)} />
+    <Route path="/app/profile" element={guard(<Profile setDemoSession={setDemoSession} />)} />
+    <Route path="/app/admin" element={guard(<Admin />)} />
     <Route path="*" element={<Navigate to="/" />} />
   </Routes>
 }
